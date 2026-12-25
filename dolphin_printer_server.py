@@ -248,7 +248,7 @@ class HelloBlinkStudio:
         tk.Button(top, text="Feed Blank Paper", command=self.feed_paper).pack(side=tk.LEFT,padx=4)
         self.status_label = tk.Label(top,text="Ready (Turn HB-7CBB ON)",bg="#f0f0f0",fg="#005a9e")
         self.status_label.pack(side=tk.RIGHT)
-        main=tk.Frame(root,padx=12,pady=10); main.pack(fill=tk.BOTH,expand=True)
+        main=tk.Frame(self.root,padx=12,pady=10); main.pack(fill=tk.BOTH,expand=True)
         left=tk.Frame(main,width=330); left.pack(side=tk.LEFT,fill=tk.Y,padx=(0,12)); left.pack_propagate(False)
         mode=tk.LabelFrame(left,text="1. Sticker Content",padx=8,pady=6); mode.pack(fill=tk.X,pady=(0,8))
         self.mode_var=tk.StringVar(value="text")
