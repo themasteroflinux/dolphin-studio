@@ -251,6 +251,9 @@ class HelloBlinkStudio:
         main=tk.Frame(self.root,padx=12,pady=10); main.pack(fill=tk.BOTH,expand=True)
         left=tk.Frame(main,width=330); left.pack(side=tk.LEFT,fill=tk.Y,padx=(0,12)); left.pack_propagate(False)
         mode=tk.LabelFrame(left,text="1. Sticker Content",padx=8,pady=6); mode.pack(fill=tk.X,pady=(0,8))
+        tk.Label(mode,text="Print Name:").pack(anchor="w")
+        self.print_name_var=tk.StringVar(value="My Sticker")
+        tk.Entry(mode,textvariable=self.print_name_var).pack(fill=tk.X,pady=(0,6))
         self.mode_var=tk.StringVar(value="text")
         tk.Radiobutton(mode,text="Custom Text",variable=self.mode_var,value="text",command=self.update_preview).pack(anchor="w")
         self.text_box=tk.Text(mode,height=4,width=34,font=("Segoe UI",11)); self.text_box.insert("1.0","Hello Jedi Bob!")
@@ -316,7 +319,8 @@ class HelloBlinkStudio:
         if get_state()["printing"]: return
         self.update_preview()
         payload=make_escpos_payload(self.processed_bw,self.heat_var.get(),1.0,False)
-        ok,msg=start_print(payload,"Desktop sticker",self.addr_var.get().strip())
+        print_name=self.print_name_var.get().strip() or "Desktop sticker"
+        ok,msg=start_print(payload,print_name,self.addr_var.get().strip())
         if not ok: self.status_label.config(text=msg,fg="#a80000")
 
 def run_web_server():
