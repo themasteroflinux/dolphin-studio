@@ -65,6 +65,23 @@ def make_text_image(text, font_size=40):
     draw.multiline_text((x, y), text, fill="black", font=font, align="center")
     return image
 
+def make_circle_image(image):
+    """Fit artwork inside a 384px circular label with white outside the circle."""
+    image = image.convert("RGB")
+    side = PRINTER_WIDTH
+    scale = min(side / float(image.width), side / float(image.height))
+    new_size = (max(1, int(image.width * scale)), max(1, int(image.height * scale)))
+    fitted = image.resize(new_size, Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (side, side), "white")
+    x = (side - fitted.width) // 2
+    y = (side - fitted.height) // 2
+    canvas.paste(fitted, (x, y))
+    mask = Image.new("L", (side, side), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, side - 1, side - 1), fill=255)
+    result = Image.new("RGB", (side, side), "white")
+    result.paste(canvas, (0, 0), mask)
+    return result
+
 def make_escpos_payload(image, heat_time=128, contrast=1.0, dither=False):
     image = image.convert("RGB")
     ratio = PRINTER_WIDTH / float(image.width)
@@ -207,6 +224,8 @@ def api_print_text():
     if "text" not in body:
         return jsonify({"error": "JSON field 'text' is required"}), 400
     image = make_text_image(body["text"], body.get("font_size", 40))
+    if str(body.get("shape", "rectangle")).lower() == "circle":
+        image = make_circle_image(image)
     payload = make_escpos_payload(image, body.get("heat_time", 128),
                                   body.get("contrast", 1.0), body.get("dither", False))
     ok, message = start_print(payload, body.get("job_name", "API text print"), body.get("address"))
@@ -218,6 +237,8 @@ def api_print_image():
         return jsonify({"error": "Upload an image using multipart field 'file'"}), 400
     try:
         image = Image.open(request.files["file"].stream).convert("RGB")
+        if request.form.get("shape", "rectangle").lower() == "circle":
+            image = make_circle_image(image)
         payload = make_escpos_payload(image, request.form.get("heat_time", 128),
                                       request.form.get("contrast", 1.0),
                                       request.form.get("dither", "true").lower() == "true")
@@ -236,6 +257,7 @@ class HelloBlinkStudio:
         self.processed_bw = None
         self.tk_preview = None
         self.is_printing = False
+        self.shape_var = tk.StringVar(value="rectangle")
         self._build_ui()
         self.update_preview()
         self.root.after(500, self.refresh_gui_status)
@@ -254,6 +276,10 @@ class HelloBlinkStudio:
         tk.Label(mode,text="Print Name:").pack(anchor="w")
         self.print_name_var=tk.StringVar(value="My Sticker")
         tk.Entry(mode,textvariable=self.print_name_var).pack(fill=tk.X,pady=(0,6))
+        tk.Label(mode,text="Sticker Shape:").pack(anchor="w")
+        shape_row=tk.Frame(mode); shape_row.pack(fill=tk.X)
+        tk.Radiobutton(shape_row,text="Rectangle",variable=self.shape_var,value="rectangle",command=self.update_preview).pack(side=tk.LEFT)
+        tk.Radiobutton(shape_row,text="Circle",variable=self.shape_var,value="circle",command=self.update_preview).pack(side=tk.LEFT,padx=10)
         self.mode_var=tk.StringVar(value="text")
         tk.Radiobutton(mode,text="Custom Text",variable=self.mode_var,value="text",command=self.update_preview).pack(anchor="w")
         self.text_box=tk.Text(mode,height=4,width=34,font=("Segoe UI",11)); self.text_box.insert("1.0","Hello Jedi Bob!")
@@ -294,7 +320,10 @@ class HelloBlinkStudio:
         return make_text_image(self.text_box.get("1.0",tk.END).rstrip("\n") or " ",self.font_size.get())
 
     def update_preview(self):
-        base=self.render_source_image().convert("L")
+        source=self.render_source_image()
+        if self.shape_var.get()=="circle":
+            source=make_circle_image(source)
+        base=source.convert("L")
         base=ImageEnhance.Contrast(base).enhance(self.contrast_var.get())
         self.processed_bw=base.convert("1") if self.dither_var.get() else base.point(lambda p:0 if p<128 else 255,mode="1")
         self.tk_preview=ImageTk.PhotoImage(self.processed_bw)
