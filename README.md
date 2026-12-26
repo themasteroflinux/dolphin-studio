@@ -6,6 +6,7 @@ Dolphin Studio combines a Tkinter preview/editor with a Flask dashboard and prin
 
 ## Features
 
+- Name each desktop print job with the new **Print Name** field; the name appears in live status and print history.
 - Print centered text stickers.
 - Load and preview image files before printing.
 - Convert images to black and white, with optional dithering and contrast adjustment.
