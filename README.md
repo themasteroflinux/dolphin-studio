@@ -6,7 +6,8 @@ Dolphin Studio combines a Tkinter preview/editor with a Flask dashboard and prin
 
 ## Features
 
-- Name each desktop print job with the new **Print Name** field; the name appears in live status and print history.
+- Name each desktop print job with the **Print Name** field; the name appears in live status and print history.
+- Choose **Rectangle** or **Circle** sticker layout. Circle mode fits the design inside a round 384px print area with white corners; use pre-cut round labels.
 - Print centered text stickers.
 - Load and preview image files before printing.
 - Convert images to black and white, with optional dithering and contrast adjustment.
@@ -125,7 +126,7 @@ curl -X POST http://localhost:8765/api/print/text \
   -d '{"text":"Hello from Dolphin Studio!","job_name":"Greeting"}'
 ```
 
-Optional JSON fields: `font_size`, `heat_time`, `contrast`, `dither`, `job_name`, and `address`.
+Optional JSON fields: `font_size`, `heat_time`, `contrast`, `dither`, `job_name`, and `address`. Set `shape` to `circle` for a circular layout; the default is `rectangle`.
 
 ### Print an image
 
@@ -145,7 +146,7 @@ curl -X POST http://localhost:8765/api/print/image \
   -F "dither=true"
 ```
 
-Optional form fields: `heat_time`, `contrast`, `dither`, `job_name`, and `address`.
+Optional form fields: `heat_time`, `contrast`, `dither`, `job_name`, and `address`. Set `shape=circle` for a circular layout; the default is `rectangle`.
 
 ### Feed paper
 
