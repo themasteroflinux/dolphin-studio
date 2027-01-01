@@ -309,7 +309,12 @@ class HelloBlinkStudio:
         self.mode_var.set("text"); self.update_preview()
 
     def load_image(self):
-        path=filedialog.askopenfilename(filetypes=[("Image Files","*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp")])
+        path=filedialog.askopenfilename(
+            filetypes=[
+                ("Image Files", ("*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp")),
+                ("All Files", "*")
+            ]
+        )
         if path:
             self.source_image=Image.open(path).convert("RGB"); self.mode_var.set("image"); self.dither_var.set(True); self.update_preview()
 
